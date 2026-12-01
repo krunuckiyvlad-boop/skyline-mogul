@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0f2e25">
+<title>Skyline Mogul</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: азартна, розкішна, але чиста — гра про шлях до мільярда
+   IDEA: твоє власне місто — кожен купленний бізнес запалює будівлю на горизонті
+   PICTURE: нічний скайлайн + велика золота монета, яку тиснеш, щоб заробити
+   COLOUR/TYPE: глибокий смарагд (гроші), золото, кремовий текст; Unbounded + Manrope
+   LAYOUT: телефон вертикально — шапка з балансом, екран вкладки, нижнє меню */
+:root{--bg:#0f2e25;--bg2:#143b30;--card:#1a4639;--line:#245a4a;--ink:#f4efe2;--mut:#a9c2b7;--gold:#f2c14e;--gold2:#c8922a;--up:#6be3a4;--dn:#ff7a66;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#0a221b;color:var(--ink);font:16px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;background:var(--bg);padding-bottom:84px;position:relative}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 80%,rgba(15,46,37,0));padding:14px 18px 10px}
+.lvl{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);font-weight:700}
+.lvl b{color:var(--gold)}
+.boost{background:var(--gold);color:#2a1d00;border-radius:99px;padding:1px 8px;font-size:12px}
+.bal{font:800 clamp(30px,9vw,40px)/1.1 Unbounded,sans-serif;color:var(--gold);margin:4px 0 2px;white-space:nowrap}
+.ips{font-size:14px;color:var(--mut)}.ips span{color:var(--up);font-weight:800}
+main{padding:4px 14px 10px}
+h2{font:700 20px/1.2 Unbounded,sans-serif;margin:14px 4px 10px}
+.hint{color:var(--mut);font-size:14px;margin:0 4px 12px}
+.city{display:block;width:100%;height:auto;border-radius:20px;background:linear-gradient(#0b1f3a,#173d52 70%,#1f5a4b)}
+.coinwrap{display:flex;justify-content:center;margin:-70px 0 6px;position:relative}
+.coin{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,var(--gold) 35%,var(--gold2) 80%);box-shadow:0 10px 0 #8a5d12,0 18px 30px rgba(0,0,0,.45),inset 0 0 0 8px rgba(255,255,255,.18);font:800 64px Unbounded,sans-serif;color:#7a4f08;touch-action:manipulation;user-select:none;transition:transform .06s}
+.coin:active{transform:translateY(6px);box-shadow:0 4px 0 #8a5d12,0 8px 16px rgba(0,0,0,.4),inset 0 0 0 8px rgba(255,255,255,.18)}
+.fl{position:fixed;pointer-events:none;font:800 18px Unbounded,sans-serif;color:var(--gold);z-index:20;animation:fl .9s ease-out forwards;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+@keyframes fl{to{transform:translateY(-80px);opacity:0}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:12px}
+.ic{flex:none;width:46px;height:46px;border-radius:14px;background:var(--bg2);display:grid;place-items:center;color:var(--gold)}
+.ic svg{width:26px;height:26px}
+.ic.off{color:#5f8678}
+.grow{flex:1}
+.nm{font-weight:800;font-size:16px}
+.sub{font-size:13px;color:var(--mut)}
+.sub b{color:var(--up)}
+.btn{background:var(--gold);color:#2a1d00;font-weight:800;border-radius:14px;padding:10px 14px;min-height:44px;white-space:nowrap;font-size:14px}
+.btn:disabled{background:#2c5a4c;color:#7fa497;cursor:default}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.red{background:var(--dn);color:#2b0700}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.btns .btn{flex:1}
+.bar{height:6px;background:var(--bg2);border-radius:9px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--gold);border-radius:9px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.st{background:var(--bg2);border-radius:14px;padding:10px}.st .sub{font-size:12px}.st div:last-child{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:flex;background:var(--bg2);border-radius:14px;padding:4px;margin-bottom:10px}
+.seg button{flex:1;min-height:40px;border-radius:10px;font-weight:800;color:var(--mut);background:none}
+.seg button.on{background:var(--gold);color:#2a1d00}
+.lock{opacity:.6}
+.px{text-align:right;white-space:nowrap}.px div:first-child{font-weight:800}
+.ch.u{color:var(--up)}.ch.d{color:var(--dn)}
+.spark{width:100%;height:44px;display:block;margin-top:8px}
+.ach{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.ach:last-child{border:0}
+.dot{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:800}
+.dot.on{background:var(--gold);border-color:var(--gold);color:#2a1d00}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);display:grid;grid-template-columns:repeat(5,1fr);background:#0b241d;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:6}
+.nav button{background:none;display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--mut);min-height:52px;padding:4px 0}
+.nav svg{width:24px;height:24px}
+.nav button.on{color:var(--gold)}
+.mw{position:fixed;inset:0;background:rgba(3,14,10,.72);display:grid;place-items:center;z-index:30;padding:20px}
+.mw[hidden]{display:none}
+.md{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;max-width:380px;width:100%;animation:pop .25s ease-out}
+.md h3{font:700 20px/1.2 Unbounded,sans-serif;margin:0 0 8px;color:var(--gold)}
+.md p{margin:0 0 16px;color:var(--ink)}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+#toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-120px);background:var(--gold);color:#2a1d00;font-weight:800;padding:10px 16px;border-radius:14px;z-index:40;transition:transform .3s;max-width:90vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 4h-2M8 3v2M12 3v2"/></symbol>
+<symbol id="i-bread" viewBox="0 0 24 24"><path d="M5 11a4 4 0 0 1 3-7h8a4 4 0 0 1 3 7v8H5z"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></symbol>
+<symbol id="i-fork" viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 21V3c-2 1-3 4-3 8h3"/></symbol>
+<symbol id="i-dumb" viewBox="0 0 24 24"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></symbol>
+<symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-8v5"/><circle cx="6.5" cy="11" r="1.5"/></symbol>
+<symbol id="i-fact" viewBox="0 0 24 24"><path d="M3 21V11l5 3v-3l5 3v-3l5 3V4h3v17z"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+<symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></symbol>
+<symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></symbol>
+<symbol id="i-case" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 6-7"/></symbol>
+<symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 3h12l3 6-9 12L3 9zM3 9h18M9 3l3 6 3-6"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M3 16v-4l2-5h14l2 5v4zM3 16v2M21 16v2"/><circle cx="7.5" cy="13" r="1"/><circle cx="16.5" cy="13" r="1"/></symbol>
+<symbol id="i-yacht" viewBox="0 0 24 24"><path d="M3 16h18l-3 4H6zM12 3v13M12 4l6 10h-6"/></symbol>
+<symbol id="i-plane" viewBox="0 0 24 24"><path d="M2 13l20-8-6 16-4-6zM12 15l-2 5"/></symbol>
+<symbol id="i-isl" viewBox="0 0 24 24"><path d="M2 19c4-3 16-3 20 0M12 17V8M12 8c-3-2-6-1-7 1M12 8c3-2 6-1 7 1M12 8c-1-3-3-4-5-4"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="top">
+    <div class="lvl">Рівень: <b id="lvName">Новачок</b><span id="boostTag" class="boost" hidden>Дохід ×2</span></div>
+    <div class="bal" id="bal">$10 000</div>
+    <div class="ips"><span id="ips">$0/с</span> · капітал <b id="nw">$10 000</b></div>
+  </header>
+  <main id="view"></main>
+  <nav class="nav" id="nav">
+    <button data-act="tab" data-id="home" class="on"><svg class="i"><use href="#i-home"/></svg>Головна</button>
+    <button data-act="tab" data-id="biz"><svg class="i"><use href="#i-case"/></svg>Бізнес</button>
+    <button data-act="tab" data-id="inv"><svg class="i"><use href="#i-chart"/></svg>Інвестиції</button>
+    <button data-act="tab" data-id="ast"><svg class="i"><use href="#i-gem"/></svg>Активи</button>
+    <button data-act="tab" data-id="me"><svg class="i"><use href="#i-user"/></svg>Профіль</button>
+  </nav>
+</div>
+<div id="modal" class="mw" hidden><div class="md"><h3 id="mt"></h3><p id="mx"></p><div id="mb" class="btns"></div></div></div>
+<div id="toast"></div>
+
+<script>
+{
+/* ---------- ДАНІ ГРИ ---------- */
+const BIZ=[
+ {id:'kiosk',n:'Кавовий кіоск',i:'cup',c:2e3,r:5},
+ {id:'bakery',n:'Пекарня',i:'bread',c:15e3,r:30},
+ {id:'wash',n:'Автомийка',i:'drop',c:1e5,r:160},
+ {id:'rest',n:'Ресторан',i:'fork',c:6e5,r:800},
+ {id:'gym',n:'Фітнес-клуб',i:'dumb',c:4e6,r:4500},
+ {id:'hotel',n:'Готель',i:'bed',c:25e6,r:24e3},
+ {id:'plant',n:'Завод',i:'fact',c:15e7,r:12e4},
+ {id:'logi',n:'Логістична компанія',i:'truck',c:1e9,r:7e5},
+ {id:'bank',n:'Банк',i:'bank',c:7e9,r:4e6},
+ {id:'tech',n:'IT-корпорація',i:'chip',c:5e10,r:25e6}];
+const STK=[
+ {id:'NOVA',n:'Nova Tech',p:120,v:.025},
+ {id:'GRN',n:'GreenPower',p:45,v:.02},
+ {id:'MED',n:'MediCore',p:80,v:.015},
+ {id:'AUTO',n:'AutoDrive',p:210,v:.03},
+ {id:'BTX',n:'BitX · крипто',p:3000,v:.06}];
+const AST=[
+ {id:'a1',n:'Вживане авто',k:'Авто',i:'car',c:8e3,b:1},
+ {id:'a2',n:'Бізнес-седан',k:'Авто',i:'car',c:6e4,b:2},
+ {id:'a3',n:'Спорткар',k:'Авто',i:'car',c:35e4,b:3},
+ {id:'h1',n:'Квартира в центрі',k:'Нерухомість',i:'home',c:2e5,b:3},
+ {id:'h2',n:'Пентхаус',k:'Нерухомість',i:'home',c:3e6,b:5},
+ {id:'h3',n:'Вілла на узбережжі',k:'Нерухомість',i:'home',c:25e6,b:8},
+ {id:'y1',n:'Катер',k:'Яхти',i:'yacht',c:1e6,b:4},
+ {id:'y2',n:'Мегаяхта',k:'Яхти',i:'yacht',c:2e8,b:12},
+ {id:'j1',n:'Гелікоптер',k:'Авіація',i:'plane',c:5e7,b:8},
+ {id:'j2',n:'Приватний літак',k:'Авіація',i:'plane',c:1e9,b:15},
+ {id:'i1',n:'Власний острів',k:'Розкіш',i:'isl',c:2e10,b:25}];
+const LV=[[0,'Новачок'],[1e5,'Підприємець'],[1e6,'Мільйонер'],[1e7,'Магнат'],[1e8,'Мультимільйонер'],[1e9,'Мільярдер'],[1e10,'Тайкун'],[1e11,'Імператор']];
+const MS=[10,25,50,100,200];
+const ACH=[
+ ['first','Перший бізнес',()=>bizCount()>=1],
+ ['ten','10 підприємств',()=>bizCount()>=10],
+ ['fifty','50 підприємств',()=>bizCount()>=50],
+ ['all','Усі види бізнесу',()=>BIZ.every(b=>lv(b)>0)],
+ ['m1','Перший мільйон',()=>nw()>=1e6],
+ ['b1','Мільярдер',()=>nw()>=1e9],
+ ['inv','Перша інвестиція',()=>S.inv],
+ ['lux','Перша розкіш',()=>Object.keys(S.as).length>0],
+ ['tap','1000 натискань',()=>S.taps>=1000]];
+
+/* ---------- СТАН І ЗБЕРЕЖЕННЯ ---------- */
+const KEY='skyline_mogul_save_v1';
+const fresh=()=>({m:1e4,biz:{},tap:1,st:{},as:{},taps:0,earned:0,ach:{},last:Date.now(),boost:0,inv:false,q:1,px:null,seen:false});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||typeof S.m!=='number')S=fresh();
+let PX=S.px||Object.fromEntries(STK.map(s=>[s.id,[s.p]]));
+const save=()=>{S.last=Date.now();S.px=PX;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- ФОРМУЛИ ---------- */
+const $=id=>document.getElementById(id);
+const U=['',' тис.',' млн',' млрд',' трлн',' квдрлн',' квінт.'];
+function fmt(n,d){const s=n<0?'-':'';n=Math.abs(n);
+ if(n<1e6)return s+'$'+(d&&n<100?n.toFixed(1).replace('.',','):Math.floor(n).toLocaleString('uk-UA'));
+ let i=0;while(n>=1e3&&i<U.length-1){n/=1e3;i++}
+ return s+'$'+n.toFixed(n<10?2:n<100?1:0).replace('.',',')+U[i]}
+const lv=b=>S.biz[b.id]||0;
+const bizCount=()=>BIZ.reduce((a,b)=>a+lv(b),0);
+const mult=l=>2**MS.filter(x=>l>=x).length;
+const bizInc=b=>b.r*lv(b)*mult(lv(b));
+const bonus=()=>1+AST.reduce((a,x)=>a+(S.as[x.id]?x.b:0),0)/100;
+const boosted=()=>Date.now()<S.boost;
+const ipsBase=()=>BIZ.reduce((a,b)=>a+bizInc(b),0)*bonus();
+const ips=()=>ipsBase()*(boosted()?2:1);
+const tapVal=()=>10*1.5**(S.tap-1)+ips()*.05;
+const tapCost=()=>150*2.1**(S.tap-1);
+const price=id=>PX[id][PX[id].length-1];
+const G=1.12;
+function bizBuy(b){const l=lv(b),one=b.c*G**l;let n=S.q;
+ if(S.q==='max')n=Math.max(1,Math.floor(Math.log(S.m*(G-1)/one+1)/Math.log(G)));
+ return{n,cost:one*(G**n-1)/(G-1)}}
+const bizVal=b=>b.c*(G**lv(b)-1)/(G-1)*.5;
+const nw=()=>S.m+BIZ.reduce((a,b)=>a+bizVal(b),0)+STK.reduce((a,s)=>a+(S.st[s.id]?.n||0)*price(s.id),0)+AST.reduce((a,x)=>a+(S.as[x.id]?x.c*.7:0),0);
+const level=()=>{let i=0;LV.forEach((x,k)=>{if(nw()>=x[0])i=k});return i};
+
+/* ---------- ІНТЕРФЕЙС ---------- */
+let tab='home';
+const ico=(i,off)=>`<div class="ic${off?' off':''}"><svg class="i"><use href="#i-${i}"/></svg></div>`;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2200)}
+function modal(t,x,btns){$('mt').textContent=t;$('mx').textContent=x;
+ $('mb').innerHTML=(btns||[['Добре','close']]).map(([l,a,c])=>`<button class="btn ${c||''}" data-act="${a}">${l}</button>`).join('');
+ $('modal').hidden=false}
+
+function city(){const H=[48,64,56,80,92,104,96,124,140,160],P=[3,0,6,1,8,4,9,2,7,5];
+ let s='';BIZ.forEach((b,k)=>{const x=8+P[k]*34.5,h=H[k],y=190-h,on=lv(b)>0;
+  s+=`<rect x="${x}" y="${y}" width="30" height="${h}" rx="3" fill="${on?'url(#bg)':'none'}" stroke="${on?'none':'#4f7a8c'}" stroke-dasharray="4 4" opacity="${on?1:.6}"/>`;
+  if(on)for(let wy=y+8;wy<184;wy+=12)for(let wx=x+5;wx<x+26;wx+=8)s+=`<rect x="${wx}" y="${wy}" width="4" height="6" fill="#fff2b8" opacity="${(wx*7+wy*3)%5?.9:.25}"/>`});
+ return `<svg class="city" viewBox="0 0 360 200" role="img" aria-label="Твоє місто: ${BIZ.filter(b=>lv(b)>0).length} з 10 бізнесів">
+ <defs><linearGradient id="bg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2f6f86"/><stop offset="1" stop-color="#173f52"/></linearGradient></defs>
+ <circle cx="300" cy="40" r="16" fill="#fff2b8" opacity=".85"/><circle cx="294" cy="35" r="14" fill="#0e2440" opacity=".9"/>
+ ${[20,60,110,160,210,250,330].map((x,i)=>`<circle cx="${x}" cy="${18+(i*23)%50}" r="1.3" fill="#fff"/>`).join('')}
+ ${s}<rect x="0" y="190" width="360" height="10" fill="#1f5a4b"/></svg>`}
+
+function rHome(){const l=level(),nx=LV[l+1],cur=LV[l][0];
+ const pr=nx?Math.min(100,(nw()-cur)/(nx[0]-cur)*100):100;
+ return `${city()}
+ <div class="coinwrap"><button class="coin" id="coin" aria-label="Заробити">$</button></div>
+ <p class="hint" style="text-align:center">Тисни на монету, купуй бізнеси — вони заробляють навіть коли ти не в грі.</p>
+ <div class="stats">
+  <div class="st"><div class="sub">За натискання</div><div id="tv">${fmt(tapVal())}</div></div>
+  <div class="st"><div class="sub">Бізнесів</div><div>${bizCount()}</div></div>
+  <div class="st"><div class="sub">Бонус активів</div><div>+${Math.round((bonus()-1)*100)}%</div></div></div>
+ <div class="card"><div class="row"><div class="grow"><div class="nm">Посилити натискання</div><div class="sub">Рівень ${S.tap} → ${S.tap+1}</div></div>
+  <button class="btn" data-act="up" data-cost="${tapCost()}">${fmt(tapCost())}</button></div></div>
+ <div class="card"><div class="nm">${nx?'Наступна ціль: '+nx[1]:'Ти досяг вершини!'}</div>
+  <div class="sub">${nx?'Капітал '+fmt(nx[0]):'Імперія збудована'}</div><div class="bar"><i id="lvbar" style="width:${pr}%"></i></div></div>`}
+
+function rBiz(){let html=`<h2>Бізнес</h2><div class="seg">${[[1,'×1'],[10,'×10'],['max','Макс']].map(([v,t])=>`<button data-act="q" data-id="${v}" class="${S.q==v?'on':''}">${t}</button>`).join('')}</div>`;
+ BIZ.forEach((b,k)=>{const l=lv(b),prev=BIZ[k-1];
+  if(prev&&!lv(prev)&&!l){html+=`<div class="card lock"><div class="row">${ico(b.i,1)}<div class="grow"><div class="nm">${b.n}</div><div class="sub">Відкриється після покупки: ${prev.n}</div></div></div></div>`;return}
+  const nm=MS.find(x=>l<x),pm=[0,...MS].filter(x=>x<=l).pop(),{n,cost}=bizBuy(b);
+  html+=`<div class="card"><div class="row">${ico(b.i,!l)}<div class="grow"><div class="nm">${b.n}</div>
+   <div class="sub">Рівень ${l} · <b>${fmt(bizInc(b)*bonus(),1)}/с</b></div></div>
+   <button class="btn" id="bb-${b.id}" data-act="bb" data-id="${b.id}" data-cost="${cost}">${l?'+':''}${n} · ${fmt(cost)}</button></div>
+   ${nm?`<div class="sub" style="margin-top:8px">Дохід ×2 на рівні ${nm}</div><div class="bar"><i style="width:${(l-pm)/(nm-pm)*100}%"></i></div>`:''}</div>`});
+ return html}
+
+function spark(id){const a=PX[id],mn=Math.min(...a),mx=Math.max(...a),r=mx-mn||1;
+ return 'M'+a.map((p,i)=>`${(i/(Math.max(a.length-1,1))*300).toFixed(1)},${(40-(p-mn)/r*36).toFixed(1)}`).join('L')}
+function rInv(){const pv=STK.reduce((a,s)=>a+(S.st[s.id]?.n||0)*price(s.id),0);
+ let html=`<h2>Інвестиції</h2><p class="hint">Ціни змінюються кожні 2 секунди. Купуй дешевше — продавай дорожче. Портфель: <b id="pv">${fmt(pv)}</b></p>`;
+ STK.forEach(s=>{html+=`<div class="card"><div class="row"><div class="grow"><div class="nm">${s.n}</div><div class="sub">${s.id} · <span id="sh-${s.id}"></span></div></div>
+  <div class="px"><div id="sp-${s.id}"></div><div class="sub ch" id="sc-${s.id}"></div></div></div>
+  <svg class="spark" viewBox="0 0 300 44" preserveAspectRatio="none"><path id="sv-${s.id}" fill="none" stroke="var(--gold)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+  <div class="btns"><button class="btn" data-act="sb" data-id="${s.id}:1">Купити 1</button><button class="btn" data-act="sb" data-id="${s.id}:10">Купити 10</button><button class="btn" data-act="sb" data-id="${s.id}:max">Макс</button><button class="btn ghost" data-act="ss" data-id="${s.id}" id="ss-${s.id}">Продати все</button></div></div>`});
+ return html}
+function updInv(){if(tab!=='inv')return;let pv=0;
+ STK.forEach(s=>{const p=price(s.id),a=PX[s.id],ch=(p/a[0]-1)*100,h=S.st[s.id]||{n:0,avg:0};pv+=h.n*p;
+  $('sp-'+s.id).textContent='$'+p.toFixed(2);
+  const c=$('sc-'+s.id);c.textContent=(ch>=0?'+':'')+ch.toFixed(1)+'%';c.className='sub ch '+(ch>=0?'u':'d');
+  $('sv-'+s.id).setAttribute('d',spark(s.id));
+  $('sh-'+s.id).textContent=h.n?`у тебе ${h.n} шт · ${(p>=h.avg?'+':'')}${fmt(h.n*(p-h.avg))}`:'немає акцій';
+  $('ss-'+s.id).disabled=!h.n;
+  document.querySelectorAll(`[data-id^="${s.id}:"]`).forEach(b=>{const q=b.dataset.id.split(':')[1];b.disabled=S.m<p*(q==='max'?1:+q)})});
+ $('pv').textContent=fmt(pv)}
+
+function rAst(){let html=`<h2>Активи</h2><p class="hint">Розкіш підвищує статус: кожен актив додає бонус до доходу всіх бізнесів. Продаж — за 70% ціни.</p>`,k0='';
+ AST.forEach(x=>{if(x.k!==k0){k0=x.k;html+=`<div class="sub" style="margin:14px 4px 6px;font-weight:800">${x.k}</div>`}
+  const own=S.as[x.id];
+  html+=`<div class="card"><div class="row">${ico(x.i,!own)}<div class="grow"><div class="nm">${x.n}</div><div class="sub">${fmt(x.c)} · <b>+${x.b}% до доходу</b></div></div>
+  ${own?`<button class="btn ghost" data-act="as" data-id="${x.id}">Продати</button>`:`<button class="btn" data-act="ab" data-id="${x.id}" data-cost="${x.c}">Купити</button>`}</div></div>`});
+ return html}
+
+function rMe(){const l=level();
+ return `<h2>Профіль</h2><div class="card"><div class="nm" style="color:var(--gold)">${LV[l][1]}</div><div class="sub">Рівень ${l+1} з ${LV.length}</div>
+ <div class="stats" style="margin-top:12px"><div class="st"><div class="sub">Капітал</div><div>${fmt(nw())}</div></div><div class="st"><div class="sub">Зароблено</div><div>${fmt(S.earned)}</div></div><div class="st"><div class="sub">Натискань</div><div>${S.taps}</div></div></div></div>
+ <div class="card"><div class="nm" style="margin-bottom:4px">Досягнення · ${Object.keys(S.ach).length}/${ACH.length}</div>
+ ${ACH.map(([id,t])=>`<div class="ach"><span class="dot ${S.ach[id]?'on':''}">${S.ach[id]?'✓':''}</span><span>${t}</span></div>`).join('')}</div>
+ <button class="btn red" style="width:100%" data-act="reset">Почати гру заново</button>`}
+
+const R={home:rHome,biz:rBiz,inv:rInv,ast:rAst,me:rMe};
+function render(){$('view').innerHTML=R[tab]();
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.id===tab));
+ const c=$('coin');if(c)c.addEventListener('pointerdown',tapCoin);
+ updInv();upd()}
+function upd(){$('bal').textContent=fmt(S.m);$('ips').textContent=fmt(ips(),1)+'/с';$('nw').textContent=fmt(nw());
+ $('lvName').textContent=LV[level()][1];$('boostTag').hidden=!boosted();
+ document.querySelectorAll('[data-cost]').forEach(b=>b.disabled=S.m<+b.dataset.cost);
+ if(tab==='biz'&&S.q==='max')BIZ.forEach(b=>{const e=$('bb-'+b.id);if(!e)return;const{n,cost}=bizBuy(b);e.dataset.cost=cost;e.textContent=`${lv(b)?'+':''}${n} · ${fmt(cost)}`;e.disabled=S.m<cost});
+ const tv=$('tv');if(tv)tv.textContent=fmt(tapVal());
+ const lb=$('lvbar');if(lb){const l=level(),nx=LV[l+1];if(nx)lb.style.width=Math.min(100,(nw()-LV[l][0])/(nx[0]-LV[l][0])*100)+'%'}}
+
+/* ---------- ДІЇ ---------- */
+function earn(x){S.m+=x;S.earned+=x}
+function tapCoin(e){const v=tapVal();earn(v);S.taps++;
+ const f=document.createElement('div');f.className='fl';f.textContent='+'+fmt(v);
+ f.style.left=(e.clientX-30)+'px';f.style.top=(e.clientY-30)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),900);upd()}
+const A={
+ tab:id=>{tab=id;render();scrollTo(0,0)},
+ q:id=>{S.q=id==='max'?'max':+id;render()},
+ close:()=>{$('modal').hidden=true},
+ up:()=>{const c=tapCost();if(S.m<c)return;S.m-=c;S.tap++;render()},
+ bb:id=>{const b=BIZ.find(x=>x.id===id),{n,cost}=bizBuy(b);if(S.m<cost)return;
+  const before=lv(b);S.m-=cost;S.biz[id]=before+n;
+  const hit=MS.filter(x=>before<x&&before+n>=x);if(hit.length)toast(`${b.n}: дохід ×${2**hit.length}!`);
+  if(!before)toast('Новий бізнес: '+b.n);render()},
+ sb:id=>{const[s,q]=id.split(':'),p=price(s),n=q==='max'?Math.floor(S.m/p):+q;if(n<1||S.m<n*p)return;
+  const h=S.st[s]||{n:0,avg:0};h.avg=(h.avg*h.n+p*n)/(h.n+n);h.n+=n;S.st[s]=h;S.m-=n*p;S.inv=true;updInv();upd()},
+ ss:id=>{const h=S.st[id];if(!h||!h.n)return;const p=price(id),g=h.n*p,pl=h.n*(p-h.avg);S.m+=g;if(pl>0)S.earned+=pl;
+  toast(`Продано на ${fmt(g)} (${pl>=0?'прибуток':'збиток'} ${fmt(Math.abs(pl))})`);delete S.st[id];updInv();upd()},
+ ab:id=>{const x=AST.find(a=>a.id===id);if(S.m<x.c)return;S.m-=x.c;S.as[id]=1;toast(`${x.n} твій! +${x.b}% до доходу`);render()},
+ as:id=>{const x=AST.find(a=>a.id===id);S.m+=x.c*.7;delete S.as[id];render()},
+ reset:()=>modal('Почати заново?','Весь прогрес буде видалено назавжди: гроші, бізнеси, акції й активи.',[['Скасувати','close','ghost'],['Видалити','doReset','red']]),
+ doReset:()=>{S=fresh();S.seen=true;PX=Object.fromEntries(STK.map(s=>[s.id,[s.p]]));save();$('modal').hidden=true;tab='home';render()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;A[b.dataset.act]?.(b.dataset.id)});
+
+/* ---------- ПОДІЇ ---------- */
+function shock(k){STK.forEach(s=>{const a=PX[s.id];a.push(Math.max(s.p*.15,price(s.id)*(1+k*(.7+Math.random()*.6))));if(a.length>60)a.shift()});updInv()}
+const EV=[
+ ()=>{S.boost=Date.now()+60e3;return['Вірусна реклама','Про твої бізнеси заговорили в соцмережах. Дохід ×2 протягом 60 секунд!']},
+ ()=>{const x=Math.floor(S.m*.05);S.m-=x;return['Податкова перевірка','Знайшли помилки у звітності. Штраф: '+fmt(x)+'.']},
+ ()=>{const x=Math.max(500,ipsBase()*90);earn(x);return['Інвестор-ангел','Інвестор повірив у твою імперію й вклав '+fmt(x)+'.']},
+ ()=>{shock(-.15);return['Ринок падає','Акції та крипта подешевшали приблизно на 15%. Може, час купувати?']},
+ ()=>{shock(.12);return['Ринок росте','Акції та крипта подорожчали приблизно на 12%. Час фіксувати прибуток?']}];
+let nextEv=Date.now()+75e3;
+
+/* ---------- ІГРОВИЙ ЦИКЛ ---------- */
+let t0=performance.now();
+setInterval(()=>{const t=performance.now(),dt=Math.min((t-t0)/1000,1);t0=t;earn(ips()*dt);upd()},200);
+setInterval(()=>{STK.forEach(s=>{const a=PX[s.id],p=price(s.id);
+  let np=p*(1+(Math.random()*2-1)*s.v)+(s.p*1.02-p)*.01;a.push(Math.max(s.p*.15,np));if(a.length>60)a.shift()});updInv()},2000);
+setInterval(()=>{ACH.forEach(([id,t,f])=>{if(!S.ach[id]&&f()){S.ach[id]=1;toast('Досягнення: '+t);if(tab==='me')render()}});
+ if(Date.now()>nextEv&&bizCount()>0&&$('modal').hidden&&!document.hidden){const[t,x]=EV[Math.floor(Math.random()*EV.length)]();modal(t,x);nextEv=Date.now()+(60+Math.random()*60)*1e3;upd()}},1000);
+setInterval(save,5000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else t0=performance.now()});
+addEventListener('pagehide',save);
+
+/* ---------- СТАРТ ---------- */
+render();
+const away=Math.min((Date.now()-S.last)/1000,4*3600),off=ipsBase()*away;
+if(!S.seen){S.seen=true;modal('Вітаємо в Skyline Mogul!','У тебе $10 000. Купи перший бізнес у вкладці «Бізнес», тисни на монету й рости від новачка до імператора. Прогрес зберігається автоматично.')}
+else if(away>60&&off>0){earn(off);modal('Поки тебе не було…','Твої бізнеси заробили '+fmt(off)+'. Офлайн-дохід нараховується максимум за 4 години.');upd()}
+save();
+}
+</script>
+</body>
+</html>
