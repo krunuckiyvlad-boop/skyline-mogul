@@ -5,14 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0f2e25">
 <title>Skyline Mogul</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: азартна, розкішна, але чиста — гра про шлях до мільярда
-   IDEA: твоє власне місто — кожен купленний бізнес запалює будівлю на горизонті
-   PICTURE: нічний скайлайн + велика золота монета, яку тиснеш, щоб заробити
-   COLOUR/TYPE: глибокий смарагд (гроші), золото, кремовий текст; Unbounded + Manrope
-   LAYOUT: телефон вертикально — шапка з балансом, екран вкладки, нижнє меню */
 :root{--bg:#0f2e25;--bg2:#143b30;--card:#1a4639;--line:#245a4a;--ink:#f4efe2;--mut:#a9c2b7;--gold:#f2c14e;--gold2:#c8922a;--up:#6be3a4;--dn:#ff7a66;color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#0a221b;color:var(--ink);font:16px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip}
@@ -119,7 +118,6 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 
 <script>
 {
-/* ---------- ДАНІ ГРИ ---------- */
 const BIZ=[
  {id:'kiosk',n:'Кавовий кіоск',i:'cup',c:2e3,r:5},
  {id:'bakery',n:'Пекарня',i:'bread',c:15e3,r:30},
@@ -162,7 +160,6 @@ const ACH=[
  ['lux','Перша розкіш',()=>Object.keys(S.as).length>0],
  ['tap','1000 натискань',()=>S.taps>=1000]];
 
-/* ---------- СТАН І ЗБЕРЕЖЕННЯ ---------- */
 const KEY='skyline_mogul_save_v1';
 const fresh=()=>({m:1e4,biz:{},tap:1,st:{},as:{},taps:0,earned:0,ach:{},last:Date.now(),boost:0,inv:false,q:1,px:null,seen:false});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -170,7 +167,6 @@ if(!S||typeof S.m!=='number')S=fresh();
 let PX=S.px||Object.fromEntries(STK.map(s=>[s.id,[s.p]]));
 const save=()=>{S.last=Date.now();S.px=PX;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
-/* ---------- ФОРМУЛИ ---------- */
 const $=id=>document.getElementById(id);
 const U=['',' тис.',' млн',' млрд',' трлн',' квдрлн',' квінт.'];
 function fmt(n,d){const s=n<0?'-':'';n=Math.abs(n);
@@ -196,7 +192,6 @@ const bizVal=b=>b.c*(G**lv(b)-1)/(G-1)*.5;
 const nw=()=>S.m+BIZ.reduce((a,b)=>a+bizVal(b),0)+STK.reduce((a,s)=>a+(S.st[s.id]?.n||0)*price(s.id),0)+AST.reduce((a,x)=>a+(S.as[x.id]?x.c*.7:0),0);
 const level=()=>{let i=0;LV.forEach((x,k)=>{if(nw()>=x[0])i=k});return i};
 
-/* ---------- ІНТЕРФЕЙС ---------- */
 let tab='home';
 const ico=(i,off)=>`<div class="ic${off?' off':''}"><svg class="i"><use href="#i-${i}"/></svg></div>`;
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2200)}
@@ -283,7 +278,6 @@ function upd(){$('bal').textContent=fmt(S.m);$('ips').textContent=fmt(ips(),1)+'
  const tv=$('tv');if(tv)tv.textContent=fmt(tapVal());
  const lb=$('lvbar');if(lb){const l=level(),nx=LV[l+1];if(nx)lb.style.width=Math.min(100,(nw()-LV[l][0])/(nx[0]-LV[l][0])*100)+'%'}}
 
-/* ---------- ДІЇ ---------- */
 function earn(x){S.m+=x;S.earned+=x}
 function tapCoin(e){const v=tapVal();earn(v);S.taps++;
  const f=document.createElement('div');f.className='fl';f.textContent='+'+fmt(v);
@@ -307,7 +301,6 @@ const A={
  doReset:()=>{S=fresh();S.seen=true;PX=Object.fromEntries(STK.map(s=>[s.id,[s.p]]));save();$('modal').hidden=true;tab='home';render()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;A[b.dataset.act]?.(b.dataset.id)});
 
-/* ---------- ПОДІЇ ---------- */
 function shock(k){STK.forEach(s=>{const a=PX[s.id];a.push(Math.max(s.p*.15,price(s.id)*(1+k*(.7+Math.random()*.6))));if(a.length>60)a.shift()});updInv()}
 const EV=[
  ()=>{S.boost=Date.now()+60e3;return['Вірусна реклама','Про твої бізнеси заговорили в соцмережах. Дохід ×2 протягом 60 секунд!']},
@@ -317,7 +310,6 @@ const EV=[
  ()=>{shock(.12);return['Ринок росте','Акції та крипта подорожчали приблизно на 12%. Час фіксувати прибуток?']}];
 let nextEv=Date.now()+75e3;
 
-/* ---------- ІГРОВИЙ ЦИКЛ ---------- */
 let t0=performance.now();
 setInterval(()=>{const t=performance.now(),dt=Math.min((t-t0)/1000,1);t0=t;earn(ips()*dt);upd()},200);
 setInterval(()=>{STK.forEach(s=>{const a=PX[s.id],p=price(s.id);
@@ -328,12 +320,12 @@ setInterval(save,5000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else t0=performance.now()});
 addEventListener('pagehide',save);
 
-/* ---------- СТАРТ ---------- */
 render();
 const away=Math.min((Date.now()-S.last)/1000,4*3600),off=ipsBase()*away;
 if(!S.seen){S.seen=true;modal('Вітаємо в Skyline Mogul!','У тебе $10 000. Купи перший бізнес у вкладці «Бізнес», тисни на монету й рости від новачка до імператора. Прогрес зберігається автоматично.')}
 else if(away>60&&off>0){earn(off);modal('Поки тебе не було…','Твої бізнеси заробили '+fmt(off)+'. Офлайн-дохід нараховується максимум за 4 години.');upd()}
 save();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
