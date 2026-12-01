@@ -1,5 +1,5 @@
 // Skyline Mogul — service worker: гра працює без інтернету
-const CACHE = 'skyline-mogul-v1';
+const CACHE = 'skyline-mogul-v2';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
