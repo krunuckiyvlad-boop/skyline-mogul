@@ -1,3 +1,4 @@
+// Skyline Mogul — service worker: гра працює без інтернету
 const CACHE = 'skyline-mogul-v1';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
@@ -13,6 +14,7 @@ self.addEventListener('activate', e => {
   self.clients.claim();
 });
 
+// Спочатку пробуємо інтернет (щоб оновлення гри приходили), без інтернету — беремо з кешу
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
